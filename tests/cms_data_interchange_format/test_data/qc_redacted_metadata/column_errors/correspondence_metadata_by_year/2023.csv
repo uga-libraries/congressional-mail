@@ -1,0 +1,4 @@
+date_in,date_out,tickler_date,update_date,response_type,city,state,zip_code,country,correspondence_code,position,2C_sequence_number,document_type,correspondence_document_name,file_location,code_type,code,code_description,inactive_flag
+20230630,20230630,,20230630,EMAIL,,,,,66666,NEU,  ,,,,COR,66666,OPINION,Y
+20230730,20230730,,20230730,EMAIL,City Seven,GA,30007,USA,,,,,,,,,,
+20230830,20230830,,20230830,EMAIL,,,,,,,,,,,,,,
