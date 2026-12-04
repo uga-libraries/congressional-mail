@@ -5,14 +5,18 @@ import unittest
 from css_data_interchange_format import restriction_report
 from test_script import csv_to_list
 
+# TODO: I updated the tearDown to work with the category-specific tests made, but not the tests yet.
 
 class MyTestCase(unittest.TestCase):
 
     def tearDown(self):
-        """Deletes the report, if made by the test"""
-        report_path = os.path.join('test_data', 'restriction_review.csv')
-        if os.path.exists(report_path):
-            os.remove(report_path)
+        """Deletes the reports, if made by the test"""
+        reports = ['restriction_review_crime.csv', 'restriction_review_financial.csv',
+                   'restriction_review_health.csv', 'restriction_review_immigration.csv']
+        for report in reports:
+            report_path = os.path.join('test_data', report)
+            if os.path.exists(report_path):
+                os.remove(report_path)
 
     def test_all_restricted(self):
         """Test for when all rows are restricted"""
