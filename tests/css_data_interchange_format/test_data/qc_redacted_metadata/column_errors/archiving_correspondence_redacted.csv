@@ -1,0 +1,9 @@
+communication_type,approved_by,status,date_in,date_out,reminder_date,update_date,response_type,group_name,city,state_code,zip_code,country,document_type,communication_document_name,communication_document_id,file_location,file_name
+usmail,,C,,,,,usmail,,Smyrna,GA,30080-1944,USA,OUTGOING,..\documents\formletters\Airline Passenger BOR Act2 1999.doc,Airline Passenger BOR Act2 1999,,
+usmail,,C,19990331,19990402,,19990331,usmail,INTTAX, , ,,POLAND,OUTGOING,..\documents\formletters\inttax.doc,inttax.doc,, 
+usmail,,C,,,,,usmail,,Atlanta,GA,30327-4346,USA,OUTGOING,..\documents\formletters\30046.doc,30046.doc,,
+,551,C,19990315,19990402,,19990315,imail,FARMING,Marietta,GA,30062-1668,USA,INCOMING,..\documents\objects\4007000.eml,,1c8614bf01caf83e00010e44.eml,
+,513,C,20120914,20120914,,20120914,imail,,Marietta,GA,30062-1668,USA,OUTGOING,..\documents\formletters\2103422.html,2103422,,
+,513,C,19990721,19990721,,19990721,imail,,Washington,DC,20420-0002,USA,OUTGOING,..\documents\formletters\208956.html,208956,,
+usmail,,C,,19990502,,19990415,usmail,AG,Marietta,GA,30067-8582,USA,,,,,
+usmail,,C,,,,19990515,usmail,OC,,,,,,,,,

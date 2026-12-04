@@ -1,0 +1,3 @@
+extra1,correspondence_type,staff,date_in,date_out,tickler_date,update_date,response_type,city,state,zip_code,extra2,country,correspondence_code,position,2C_sequence_number,document_type,correspondence_document_name,file_location,code_type,code,code_description,inactive_flag,extra3
+e1,EMAIL,Staffer_3,,,,,EMAIL,City One,GA,30001,USA,33333,e11,PRO,1,main,out-custom\33.txt,,COR,33333,RIGHTS,Y,e111
+e2,EMAIL,Staffer_3,,,,,EMAIL,City One,GA,30001,USA,33333,e22,PRO,1,main,out-custom\333.txt,,COR,33333,RIGHTS,Y,e222

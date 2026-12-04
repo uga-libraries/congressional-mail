@@ -63,6 +63,7 @@ All outputs are saved in AppraisalCopy.
 * correspondence_by_topic with a copy of correspondence organized by topic
 * correspondence_metadata_by_year with the redacted metadata split into one csv per year
 * finding_aid_inventory.csv (most of the information needed for the import template for ArchiveSpace)
+* redacted_metadata_qc.csv
 * topic_sort_complete.txt
 * topic_sort_expected_file_count.csv
 * topic_sort_file_move_errors.csv
@@ -89,7 +90,7 @@ Spot check a few of the files in topics_sort_file_move_errors.csv are not in the
 and check for any errors that are due to the expected path being made incorrectly.
 
 For the redacted metadata, confirm the correct column headers are present
-and the number of rows for each year match what is in the full redacted metadata.
+and the number of rows for each year match what is in the full redacted metadata (see redacted_metadata_qc.csv).
 
 Once the script is done (including any restarts), move logs to "reports and logs",
 and the correspondence_by_topic and redacted metadata to a new folder CSSAccessCopy or CMSAccessCopy in the collection folder.

@@ -1,0 +1,6 @@
+Year,Columns_Correct,Rows_Expected,Rows_Present,Rows_Correct
+Full,True,n/a,8,n/a
+2021,True,1,1,True
+2022,True,2,2,True
+2023,True,4,4,True
+undated,True,1,1,True

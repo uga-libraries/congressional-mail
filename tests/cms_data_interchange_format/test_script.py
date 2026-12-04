@@ -206,6 +206,17 @@ class MyTestCase(unittest.TestCase):
                      'BLANK']]
         self.assertEqual(expected, result, "Problem with test for access, form_letter")
 
+        # Tests the contents of redacted_metadata_qc.csv
+        csv_path = os.path.join('test_data', 'script', 'output_dir', 'redacted_metadata_qc.csv')
+        result = csv_to_list(csv_path)
+        expected = [['Year', 'Columns_Correct', 'Rows_Expected', 'Rows_Present', 'Rows_Correct'],
+                    ['Full', 'True', 'BLANK', '8', 'BLANK'],
+                    ['2021', 'True', '1', '1', 'True'],
+                    ['2022', 'True', '2', '2', 'True'],
+                    ['2023', 'True', '4', '4', 'True'],
+                    ['undated', 'True', '1', '1', 'True']]
+        self.assertEqual(expected, result, "Problem with test for access, redacted_metadata_qc")
+
         # Tests that Correspondence_by_Topic has the expected files.
         by_topic = os.path.join(os.getcwd(), 'test_data', 'script', 'output_dir', 'Correspondence_by_Topic')
         result = make_dir_list(by_topic)
@@ -493,6 +504,17 @@ class MyTestCase(unittest.TestCase):
                      'Responding to your message...', 'Thank you <br /><CR><LF><br /><CR><LF>There is nothing...',
                      'BLANK']]
         self.assertEqual(expected, result, "Problem with test for access_restart, form_letter")
+
+        # Tests the contents of redacted_metadata_qc.csv
+        csv_path = os.path.join('test_data', 'script', 'output_dir', 'redacted_metadata_qc.csv')
+        result = csv_to_list(csv_path)
+        expected = [['Year', 'Columns_Correct', 'Rows_Expected', 'Rows_Present', 'Rows_Correct'],
+                    ['Full', 'True', 'BLANK', '8', 'BLANK'],
+                    ['2021', 'True', '1', '1', 'True'],
+                    ['2022', 'True', '2', '2', 'True'],
+                    ['2023', 'True', '4', '4', 'True'],
+                    ['undated', 'True', '1', '1', 'True']]
+        self.assertEqual(expected, result, "Problem with test for access, redacted_metadata_qc")
 
         # Tests that Correspondence_by_Topic has the expected files.
         by_topic = os.path.join(os.getcwd(), 'test_data', 'script', 'output_dir', 'Correspondence_by_Topic')

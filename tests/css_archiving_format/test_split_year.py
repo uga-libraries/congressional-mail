@@ -11,8 +11,11 @@ class MyTestCase(unittest.TestCase):
 
     def tearDown(self):
         """Delete the function output"""
-        output_path = os.path.join('test_data', 'correspondence_metadata_by_year')
+        output_path = os.path.join('test_data', 'split_year', 'correspondence_metadata_by_year')
         shutil.rmtree(output_path)
+
+        qc_csv_path = os.path.join('test_data', 'split_year', 'redacted_metadata_qc.csv')
+        os.remove(qc_csv_path)
 
     def test_in_date(self):
         """Test for when the year comes from in_date"""
@@ -24,10 +27,11 @@ class MyTestCase(unittest.TestCase):
                               ['30605', '20090102', '20190109'],
                               ['30606', '20090103', 'january']],
                              columns=['zip', 'in_date', 'out_date'])
-        split_year(md_df, 'test_data')
+        output_dir = os.path.join('test_data', 'split_year')
+        split_year(md_df, output_dir)
 
         # Tests that 'correspondence_metadata_by_year' has only the expected CSVs.
-        by_year = os.path.join('test_data', 'correspondence_metadata_by_year')
+        by_year = os.path.join(output_dir, 'correspondence_metadata_by_year')
         result = make_dir_list(by_year)
         expected = [os.path.join(by_year, '1997.csv'),
                     os.path.join(by_year, '1998.csv'),
@@ -65,10 +69,11 @@ class MyTestCase(unittest.TestCase):
                               ['30605', np.nan, '20190102'],
                               ['30606', 'Dec12', '19980103']],
                              columns=['zip', 'in_date', 'out_date'])
-        split_year(md_df, 'test_data')
+        output_dir = os.path.join('test_data', 'split_year')
+        split_year(md_df, output_dir)
 
         # Tests that 'correspondence_metadata_by_year' has only the expected CSVs.
-        by_year = os.path.join('test_data', 'correspondence_metadata_by_year')
+        by_year = os.path.join(output_dir, 'correspondence_metadata_by_year')
         result = make_dir_list(by_year)
         expected = [os.path.join(by_year, '1997.csv'),
                     os.path.join(by_year, '1998.csv'),
@@ -104,10 +109,11 @@ class MyTestCase(unittest.TestCase):
                               ['30603', np.nan, np.nan],
                               ['30604', '2009Jan01', 'XXXXJan01']],
                              columns=['zip', 'in_date', 'out_date'])
-        split_year(md_df, 'test_data')
+        output_dir = os.path.join('test_data', 'split_year')
+        split_year(md_df, output_dir)
 
         # Tests that 'correspondence_metadata_by_year' has only the expected CSVs.
-        by_year = os.path.join('test_data', 'correspondence_metadata_by_year')
+        by_year = os.path.join(output_dir, 'correspondence_metadata_by_year')
         result = make_dir_list(by_year)
         expected = [os.path.join(by_year, 'undated.csv')]
         self.assertEqual(expected, result, "Problem with test for undated, directory")

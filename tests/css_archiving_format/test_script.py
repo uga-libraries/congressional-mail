@@ -136,6 +136,16 @@ class MyTestCase(unittest.TestCase):
         result = os.path.exists(os.path.join(output_directory, 'correspondence_metadata_by_year', 'undated.csv'))
         self.assertEqual(False, result, "Problem with test for access, undated.csv")
 
+        # Tests the contents of redacted_metadata_qc.csv.
+        csv_path = os.path.join(output_directory, 'redacted_metadata_qc.csv')
+        result = csv_to_list(csv_path)
+        expected = [['Year', 'Columns_Correct', 'Rows_Expected', 'Rows_Present', 'Rows_Correct'],
+                    ['Full', 'True', 'BLANK', '4', 'BLANK'],
+                    ['2021', 'True', '1', '1', 'True'],
+                    ['2023', 'True', '2', '2', 'True'],
+                    ['2024', 'True', '1', '1', 'True']]
+        self.assertEqual(expected, result, "Problem with test for access, redacted_metadata_qc.csv")
+
         # Tests that correspondence_by_topic has the expected files.
         by_topic = os.path.join(output_directory, 'correspondence_by_topic')
         result = make_dir_list(by_topic)

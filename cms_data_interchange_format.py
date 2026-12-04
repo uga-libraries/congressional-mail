@@ -424,6 +424,54 @@ def form_letter_metadata(input_dir, output_dir):
     df.to_csv(os.path.join(output_dir, 'form_letter_metadata.csv'), index=False)
 
 
+def qc_redacted_metadata(output_dir, year_dict):
+    """Make a report checking the contents of the full and by_year redacted metadata
+    for when the files are too big to easily open and review"""
+
+    # Paths to the redacted metadata to be checked within the output directory.
+    redacted_full = os.path.join(output_dir, 'archiving_correspondence_redacted.csv')
+    redacted_by_year = os.path.join(output_dir, 'correspondence_metadata_by_year')
+
+    # Expected columns for this export type.
+    expected_columns = ['correspondence_type', 'staff', 'date_in', 'date_out', 'tickler_date', 'update_date',
+                        'response_type', 'city', 'state', 'zip_code', 'country', 'correspondence_code', 'position',
+                        '2C_sequence_number', 'document_type', 'correspondence_document_name', 'file_location',
+                        'code_type', 'code', 'code_description', 'inactive_flag']
+
+    # Starts a log for results
+    log_path = os.path.join(output_dir, 'redacted_metadata_qc.csv')
+    with open(log_path, 'w', newline='') as log:
+        writer = csv.writer(log)
+        writer.writerow(['Year', 'Columns_Correct', 'Rows_Expected', 'Rows_Present', 'Rows_Correct'])
+
+        # Logs the results for the full redacted metadata file.
+        full_df = pd.read_csv(redacted_full, dtype=str)
+        writer.writerow(['Full', full_df.columns.to_list() == expected_columns, 'n/a', len(full_df.index), 'n/a'])
+
+        # Logs the results for each of the by year redacted metadata files,
+        # including if the number of rows matches what is expected based on the year count dictionary
+        # (from full redacted metadata).
+        years_checked = []
+        for year_csv in os.listdir(redacted_by_year):
+            year_df = pd.read_csv(os.path.join(redacted_by_year, year_csv), dtype=str)
+            year = year_csv[:-4]
+            years_checked.append(year)
+            try:
+                expected_rows = year_dict[year]
+            except KeyError:
+                expected_rows = 0
+            actual_rows = len(year_df.index)
+            writer.writerow([year, year_df.columns.to_list() == expected_columns,
+                             expected_rows, actual_rows, expected_rows == actual_rows])
+
+        # Checks for any years that are only in the year count dictionary, and logs if any.
+        years_expected = list(year_dict.keys())
+        years_dict_only = [year for year in years_expected if year not in years_checked]
+        if len(years_dict_only) > 0:
+            for year in years_dict_only:
+                writer.writerow([year, 'No by year csv made', year_dict[year], 0, False])
+
+
 def read_metadata(paths):
     """Combine the metadata files into a dataframe"""
 
@@ -557,6 +605,10 @@ def split_year(df, output_dir):
     for year, year_df in df.groupby('year'):
         year_df = year_df.drop(['use_in', 'use_out', 'use_update', 'use_reminder', 'year'], axis=1)
         year_df.to_csv(os.path.join(year_dir, f'{year}.csv'), index=False)
+
+    # Makes a report checking the redacted metadata while the year information is still in the df.
+    year_dict = df['year'].value_counts().to_dict()
+    qc_redacted_metadata(output_dir, year_dict)
 
     # Removes the year rows from the primary df, so it isn't present for the last step (sort by topic).
     df.drop(['use_in', 'use_out', 'use_update', 'use_reminder', 'year'], axis=1, inplace=True)
