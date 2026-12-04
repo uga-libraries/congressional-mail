@@ -424,6 +424,17 @@ def form_letter_metadata(input_dir, output_dir):
     df.to_csv(os.path.join(output_dir, 'form_letter_metadata.csv'), index=False)
 
 
+def qc_redacted_metadata(output_dir):
+    """Make a report checking the contents of the full and by_year redacted metadata
+    for when the files are too big to easily open and review"""
+
+    # Paths to the redacted metadata to be checked within the output directory.
+    redacted_full = os.path.join(output_dir, 'archiving_correspondence_redacted.csv')
+    redacted_by_year = os.pathljoin(output_dir, 'correspondence_metadata_by_year')
+
+
+
+
 def read_metadata(paths):
     """Combine the metadata files into a dataframe"""
 
