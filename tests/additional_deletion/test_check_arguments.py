@@ -61,7 +61,7 @@ class MyTestCase(unittest.TestCase):
         self.assertEqual(["output_directory is not a valid directory"], errors_list, "Problem with test for error_4, errors_list")
         
     def test_error_all(self):
-        """Test for when the first argument (export_type) is not an expected value"""
+        """Test for when all arguments have a validation error"""
         not_valid_dir = os.path.join(os.getcwd(), 'error')
         arg_list = ['additional_deletion.py', 'error_type', not_valid_dir, not_valid_dir, not_valid_dir]
         export_type, delete_directory, input_directory, output_directory, errors_list = check_arguments(arg_list)
@@ -74,7 +74,7 @@ class MyTestCase(unittest.TestCase):
                          errors_list, "Problem with test for error_all, errors_list")
         
     def test_too_few(self):
-        """Test for when less than four arguments are provided"""
+        """Test for when fewer than four arguments are provided"""
         arg_list = ['additional_deletion.py', 'error']
         export_type, delete_directory, input_directory, output_directory, errors_list = check_arguments(arg_list)
         self.assertEqual(None, export_type, "Problem with test for too_few, export_type")
