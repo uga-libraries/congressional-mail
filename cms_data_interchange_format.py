@@ -451,9 +451,11 @@ def qc_redacted_metadata(output_dir, year_dict):
         # Logs the results for each of the by year redacted metadata files,
         # including if the number of rows matches what is expected based on the year count dictionary
         # (from full redacted metadata).
+        years_checked = []
         for year_csv in os.listdir(redacted_by_year):
             year_df = pd.read_csv(os.path.join(redacted_by_year, year_csv), dtype=str)
             year = year_csv[:-4]
+            years_checked.append(year)
             try:
                 expected_rows = year_dict[year]
             except KeyError:
@@ -461,6 +463,13 @@ def qc_redacted_metadata(output_dir, year_dict):
             actual_rows = len(year_df.index)
             writer.writerow([year, year_df.columns.to_list() == expected_columns,
                              expected_rows, actual_rows, expected_rows == actual_rows])
+
+        # Checks for any years that are only in the year count dictionary, and logs if any.
+        years_expected = list(year_dict.keys())
+        years_dict_only = [year for year in years_expected if year not in years_checked]
+        if len(years_dict_only) > 0:
+            for year in years_dict_only:
+                writer.writerow([year, 'No by year csv made', year_dict[year], 0, False])
 
 
 def read_metadata(paths):
