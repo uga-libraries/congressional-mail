@@ -27,7 +27,7 @@ class MyTestCase(unittest.TestCase):
                     ['2021', 'True', '1', '1', 'True'],
                     ['2023', 'True', '3', '3', 'True'],
                     ['undated', 'True', '2', '2', 'True']]
-        self.assertEqual(result, expected, "Problem with test for correct")
+        self.assertEqual(expected, result, "Problem with test for correct")
 
     def test_column_errors(self):
         """Test for when the columns are wrong: 2021 has different names, 2023 is missing 2, and undated has 3 extra"""
@@ -43,7 +43,7 @@ class MyTestCase(unittest.TestCase):
                     ['2021', 'False', '1', '1', 'True'],
                     ['2023', 'False', '3', '3', 'True'],
                     ['undated', 'False', '2', '2', 'True']]
-        self.assertEqual(result, expected, "Problem with test for column_errors")
+        self.assertEqual(expected, result, "Problem with test for column_errors")
 
     def test_row_errors(self):
         """Test for when the number of rows is wrong: 2021 has 1 too few, 2023 has 2 extra,
@@ -61,7 +61,7 @@ class MyTestCase(unittest.TestCase):
                     ['2023', 'True', '1', '3', 'False'],
                     ['undated', 'True', '0', '2', 'False'],
                     ['2025', 'No by year csv made', '7', '0', 'False']]
-        self.assertEqual(result, expected, "Problem with test for row_errors")
+        self.assertEqual(expected, result, "Problem with test for row_errors")
 
 
 if __name__ == '__main__':
