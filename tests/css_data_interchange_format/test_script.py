@@ -176,6 +176,17 @@ class MyTestCase(unittest.TestCase):
                      '30327-4346', 'USA', 'OUTGOING', r'..\documents\formletters\30046.doc', '30046.doc', ' ', 'BLANK']]
         self.assertEqual(expected, result, "Problem with test for access, undated.csv")
 
+        # Tests the contents of redacted_metadata_qc.csv.
+        csv_path = os.path.join('test_data', 'script', 'output_dir', 'redacted_metadata_qc.csv')
+        result = csv_to_list(csv_path)
+        expected = [['Year', 'Columns_Correct', 'Rows_Expected', 'Rows_Present', 'Rows_Correct'],
+                    ['Full', 'True', 'BLANK', '10', 'BLANK'],
+                    ['1999', 'True', '5', '5', 'True'],
+                    ['2000', 'True', '2', '2', 'True'],
+                    ['2012', 'True', '1', '1', 'True'],
+                    ['undated', 'True', '2', '2', 'True']]
+        self.assertEqual(expected, result, "Problem with test for access, redacted_metadata_qc.csv")
+
         # Tests that Correspondence_by_Topic has the expected files.
         by_topic = os.path.join('test_data', 'script', 'output_dir', 'Correspondence_by_Topic')
         result = make_dir_list(by_topic)
