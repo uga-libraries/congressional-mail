@@ -1,9 +1,9 @@
 """
 Get file metadata and metadata rows for files that will be deleted after manual appraisal review,
-so they can be properly logged and exlucded from the access copy redacted metadata.
+so they can be properly logged and excluded from the access copy redacted metadata.
 
-Prior to running the script move all files to be deleted into a single directory.
-Do not delete until after running this script.
+Prior to running the script, move all files to be deleted into a single directory.
+Do not delete any files until after running this script and verifying the log.
 
 Arguments (all required):
     export_type: cms_dif, css_arch, or css_dif
