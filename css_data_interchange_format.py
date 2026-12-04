@@ -735,6 +735,10 @@ def split_year(df, output_dir):
         year_df = year_df.drop(['use_in', 'use_out', 'use_update', 'use_reminder', 'year'], axis=1)
         year_df.to_csv(os.path.join(year_dir, f'{year}.csv'), index=False)
 
+    # Makes a report checking the redacted metadata while the year information is still in the df.
+    year_dict = df['year'].value_counts().to_dict()
+    qc_redacted_metadata(output_dir, year_dict)
+
     # Removes the year rows from the primary df, so it isn't present for the last step (sort by topic).
     df.drop(['use_in', 'use_out', 'use_update', 'use_reminder', 'year'], axis=1, inplace=True)
 
