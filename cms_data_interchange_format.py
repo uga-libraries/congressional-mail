@@ -430,9 +430,29 @@ def qc_redacted_metadata(output_dir):
 
     # Paths to the redacted metadata to be checked within the output directory.
     redacted_full = os.path.join(output_dir, 'archiving_correspondence_redacted.csv')
-    redacted_by_year = os.pathljoin(output_dir, 'correspondence_metadata_by_year')
+    redacted_by_year = os.path.join(output_dir, 'correspondence_metadata_by_year')
 
+    # Expected columns for this export type.
+    expected_columns = ['correspondence_type', 'staff', 'date_in', 'date_out', 'tickler_date', 'update_date',
+                        'response_type', 'city', 'state', 'zip_code', 'country', 'correspondence_code', 'position',
+                        '2C_sequence_number', 'document_type', 'correspondence_document_name', 'file_location',
+                        'code_type', 'code', 'code_description', 'inactive_flag']
 
+    # Starts a log for results
+    log_path = os.path.join(output_dir, 'redacted_metadata_qc.csv')
+    with open(log_path, 'w', newline='') as log:
+        writer = csv.writer(log)
+        writer.writerow(['Year', 'Columns_Correct', 'Number_Rows'])
+
+        # Logs the results for the full redacted metadata file.
+        full_df = pd.read_csv(redacted_full, dtype=str)
+        writer.writerow(['Full', full_df.columns.to_list() == expected_columns, len(full_df.index)])
+
+        # Logs the results for each of the by year redacted metadata files.
+        for year_csv in os.listdir(redacted_by_year):
+            year_df = pd.read_csv(os.path.join(redacted_by_year, year_csv), dtype=str)
+            year = year_csv[:-4]
+            writer.writerow([year, year_df.columns.to_list() == expected_columns, len(year_df.index)])
 
 
 def read_metadata(paths):
