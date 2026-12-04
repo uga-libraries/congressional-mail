@@ -8,7 +8,7 @@ class MyTestCase(unittest.TestCase):
 
     def tearDown(self):
         """Delete the QC report, if made by the test"""
-        for test_type in ['correct', 'column_errors']:
+        for test_type in ['correct', 'column_errors', 'row_errors']:
             report = os.path.join('test_data', 'qc_redacted_metadata', test_type, 'redacted_metadata_qc.csv')
             if os.path.exists(report):
                 os.remove(report)

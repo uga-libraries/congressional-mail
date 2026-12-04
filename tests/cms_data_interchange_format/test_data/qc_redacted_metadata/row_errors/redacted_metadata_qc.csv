@@ -1,6 +1,0 @@
-Year,Columns_Correct,Rows_Expected,Rows_Present,Rows_Correct
-Full,True,n/a,6,n/a
-2021,True,2,1,False
-2023,True,1,3,False
-undated,True,0,2,False
-2025,No by year csv made,7,0,False
