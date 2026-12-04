@@ -424,7 +424,7 @@ def form_letter_metadata(input_dir, output_dir):
     df.to_csv(os.path.join(output_dir, 'form_letter_metadata.csv'), index=False)
 
 
-def qc_redacted_metadata(output_dir):
+def qc_redacted_metadata(output_dir, year_dict):
     """Make a report checking the contents of the full and by_year redacted metadata
     for when the files are too big to easily open and review"""
 
@@ -442,17 +442,25 @@ def qc_redacted_metadata(output_dir):
     log_path = os.path.join(output_dir, 'redacted_metadata_qc.csv')
     with open(log_path, 'w', newline='') as log:
         writer = csv.writer(log)
-        writer.writerow(['Year', 'Columns_Correct', 'Number_Rows'])
+        writer.writerow(['Year', 'Columns_Correct', 'Rows_Expected', 'Rows_Present', 'Rows_Correct'])
 
         # Logs the results for the full redacted metadata file.
         full_df = pd.read_csv(redacted_full, dtype=str)
-        writer.writerow(['Full', full_df.columns.to_list() == expected_columns, len(full_df.index)])
+        writer.writerow(['Full', full_df.columns.to_list() == expected_columns, 'n/a', len(full_df.index), 'n/a'])
 
-        # Logs the results for each of the by year redacted metadata files.
+        # Logs the results for each of the by year redacted metadata files,
+        # including if the number of rows matches what is expected based on the year count dictionary
+        # (from full redacted metadata).
         for year_csv in os.listdir(redacted_by_year):
             year_df = pd.read_csv(os.path.join(redacted_by_year, year_csv), dtype=str)
             year = year_csv[:-4]
-            writer.writerow([year, year_df.columns.to_list() == expected_columns, len(year_df.index)])
+            try:
+                expected_rows = year_dict[year]
+            except KeyError:
+                expected_rows = 0
+            actual_rows = len(year_df.index)
+            writer.writerow([year, year_df.columns.to_list() == expected_columns,
+                             expected_rows, actual_rows, expected_rows == actual_rows])
 
 
 def read_metadata(paths):
