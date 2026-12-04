@@ -21,18 +21,50 @@ class MyTestCase(unittest.TestCase):
             os.remove(log_path)
 
     def test_css_arch(self):
-        """Test for the css_archiving format, which has deletion data in folders"""
+        """Test for the css_archiving format. The files to delete are in subfolders."""
         # Runs the script.
         script_path = os.path.join('..', '..', 'additional_deletion.py')
         delete_directory = os.path.join('test_data', 'script', 'css_archiving', 'delete')
         input_directory = os.path.join('test_data', 'script', 'css_archiving', 'export')
         output_directory = os.path.join('test_data', 'script')
-        subprocess.run(f"python css_arch {script_path} {delete_directory} {input_directory} {output_directory}", shell=True)
+        subprocess.run(f"python {script_path} css_arch {delete_directory} {input_directory} {output_directory}", shell=True)
 
         # Verifies the contents of the log.
-        result = csv_to_list()
-        expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes']]
-        self.assertEqual(expected, result, "Problem with test for one_file")
+        result = csv_to_list(os.path.join('test_data', 'script', 'file_deletion_log_addition.csv'))
+        expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
+                    ['test_data\\script\\css_archiving\\delete\\1.txt', '0.5', '2026-12-04', '2026-12-04',
+                     '601D828FBB57D834291B7FE2433F81F4', 'Additional deletion: ADD REASON'],
+                    ['test_data\\script\\css_archiving\\delete\\objects\\level2\\file2.txt', '0.5', '2026-12-04',
+                     '2026-12-04', 'A3A5C812700D98C5CA36D8CDC6C8CC36', 'Additional deletion: ADD REASON'],
+                    ['test_data\\script\\css_archiving\\delete\\objects\\level2\\level3\\file3.txt', '1.1',
+                     '2026-12-04', '2026-12-04', '62FB2773F71B7CA59D7AF224C3CF9105', 'Additional deletion: ADD REASON'],
+                    ['test_data\\script\\css_archiving\\delete\\responses\\ag.txt', '0.2', '2026-12-04',
+                     '2026-12-04', 'BA3EE3A98364B8C26C42A2E61A6F77EC', 'Additional deletion: ADD REASON'],
+                    ['test_data\\script\\css_archiving\\delete\\responses\\A\\a1.txt', '0.2', '2026-12-04',
+                     '2026-12-04', '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'Additional deletion: ADD REASON'],
+                    ['test_data\\script\\css_archiving\\delete\\responses\\A\\a2.txt', '8.4', '2026-12-04',
+                     '2026-12-04', '76224F2F9007F02FB6D78CE43F7C2DCC', 'Additional deletion: ADD REASON']]
+        self.assertEqual(expected, result, "Problem with test for css_arch")
+
+    def test_css_diff(self):
+        """Test for the css_dif format. There files to delete are not in subfolders."""
+        # Runs the script.
+        script_path = os.path.join('..', '..', 'additional_deletion.py')
+        delete_directory = os.path.join('test_data', 'script', 'css_dif', 'delete')
+        input_directory = os.path.join('test_data', 'script', 'css_dif', 'export')
+        output_directory = os.path.join('test_data', 'script')
+        subprocess.run(f"python {script_path} css_arch {delete_directory} {input_directory} {output_directory}", shell=True)
+
+        # Verifies the contents of the log.
+        result = csv_to_list(os.path.join('test_data', 'script', 'file_deletion_log_addition.csv'))
+        expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
+                    ['test_data\\script\\css_dif\\delete\\1.txt', '0.5', '2026-12-04', '2026-12-04',
+                     '601D828FBB57D834291B7FE2433F81F4', 'Additional deletion: ADD REASON'],
+                    ['test_data\\script\\css_dif\\delete\\a1.txt', '0.2', '2026-12-04', '2026-12-04',
+                     '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'Additional deletion: ADD REASON'],
+                    ['test_data\\script\\css_dif\\delete\\file3.txt', '1.1', '2026-12-04', '2026-12-04',
+                     '62FB2773F71B7CA59D7AF224C3CF9105', 'Additional deletion: ADD REASON']]
+        self.assertEqual(expected, result, "Problem with test for css_dif")
 
 
 if __name__ == '__main__':
