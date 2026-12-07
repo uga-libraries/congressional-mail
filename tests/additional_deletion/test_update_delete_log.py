@@ -14,6 +14,7 @@ class MyTestCase(unittest.TestCase):
 
     def setUp(self):
         """Makes a log with a header, which is done before this function is run"""
+        self.today = date.today().strftime('%Y-%m-%d')
         self.deletion_log_path = os.path.join('test_data', 'update_delete_log', 'file_deletion_log_addition.csv')
         with open(self.deletion_log_path, 'w', newline='') as deletion_log:
             deletion_log_writer = csv.writer(deletion_log)
@@ -28,8 +29,8 @@ class MyTestCase(unittest.TestCase):
         # Verifies the contents of the log.
         result = csv_to_list(self.deletion_log_path)
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
-                    [delete_file_path, '0.9', '2026-11-25', date.today().strftime('%Y-%m-%d'),
-                     '03AEF5F2106BF4BF76686FE2A1990403', 'Additional deletion: ADD REASON']]
+                    [delete_file_path, '0.9', '2026-11-25', self.today, '03AEF5F2106BF4BF76686FE2A1990403',
+                     'Additional deletion: ADD REASON']]
         self.assertEqual(expected, result, "Problem with test for one_file")
 
     def test_two_file(self):
@@ -45,10 +46,10 @@ class MyTestCase(unittest.TestCase):
         # Verifies the contents of the log.
         result = csv_to_list(self.deletion_log_path)
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
-                    [delete_file_path_1, '0.9', '2026-11-25', date.today().strftime('%Y-%m-%d'),
-                     '03AEF5F2106BF4BF76686FE2A1990403', 'Additional deletion: ADD REASON'],
-                    [delete_file_path_2, '3.1', '2026-11-25', date.today().strftime('%Y-%m-%d'),
-                     'D27A6FB5D63CDF6E66890E7658E89FD7', 'Additional deletion: ADD REASON']]
+                    [delete_file_path_1, '0.9', '2026-11-25', self.today, '03AEF5F2106BF4BF76686FE2A1990403',
+                     'Additional deletion: ADD REASON'],
+                    [delete_file_path_2, '3.1', '2026-11-25', self.today, 'D27A6FB5D63CDF6E66890E7658E89FD7',
+                     'Additional deletion: ADD REASON']]
         self.assertEqual(expected, result, "Problem with test for two_files")
 
 
