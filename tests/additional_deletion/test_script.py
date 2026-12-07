@@ -1,7 +1,6 @@
 from datetime import date
 import os
 import pandas as pd
-import shutil
 import subprocess
 import unittest
 
@@ -19,14 +18,49 @@ class MyTestCase(unittest.TestCase):
     def setUp(self):
         """Variables used in all the tests"""
         # NOTE: the created date needs to be updated to match the local copy of test data
-        self.created = '2026-12-04'
+        self.created = '2026-12-07'
         self.deleted = date.today().strftime('%Y-%m-%d')
 
     def tearDown(self):
-        """Delete the script output"""
-        log_path = os.path.join('test_data', 'script', 'file_deletion_log_addition.csv')
-        if os.path.exists(log_path):
-            os.remove(log_path)
+        """Delete the script outputs"""
+        log_names = ['appraisal_delete_log_addition.csv', 'file_deletion_log_addition.csv']
+        for log_name in log_names:
+            log_path = os.path.join('test_data', 'script', log_name)
+            if os.path.exists(log_path):
+                os.remove(log_path)
+
+    def test_cms_dif(self):
+        """Test for the cms_dif format. The file to delete are not in subfolders, and 1 file is not in the metadata"""
+        # Runs the script.
+        script_path = os.path.join('..', '..', 'additional_deletion.py')
+        delete_directory = os.path.join('test_data', 'script', 'cms_dif', 'delete')
+        input_directory = os.path.join('test_data', 'script', 'cms_dif', 'export')
+        output_directory = os.path.join('test_data', 'script')
+        subprocess.run(f"python {script_path} cms_dif {delete_directory} {input_directory} {output_directory}",
+                       shell=True)
+
+        # Verifies the contents of the appraisal log.
+        result = csv_to_list(os.path.join('test_data', 'script', 'appraisal_delete_log_addition.csv'))
+        expected = [['correspondence_type', 'staff', 'date_in', 'date_out', 'tickler_date', 'update_date',
+                     'response_type', 'city', 'state', 'zip_code', 'country', 'correspondence_code', 'position',
+                     '2C_sequence_number', 'document_type', 'correspondence_document_name', 'file_location',
+                     'correspondence_text', 'code_type', 'code', 'code_description', 'inactive_flag'],
+                    ['LETTER', 'Staffer_1', '20210110', '20210110', 'BLANK', '20210110', 'LETTER', 'City One',
+                     'GA', '30001', 'USA', '11111', 'CON', '1', 'main', '..\\documents\\a1.txt', 'BLANK',
+                     'note_text1', 'COR', '11111', 'LEGAL CASE', 'Y'],
+                    ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x',
+                     '..\\documents\\no_match.txt', 'x', 'x', 'x', 'x', 'x', 'x']
+                    ]
+        self.assertEqual(expected, result, "Problem with test for cms_dif, appraisal")
+
+        # Verifies the contents of the deletion log.
+        result = csv_to_list(os.path.join('test_data', 'script', 'file_deletion_log_addition.csv'))
+        expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
+                    ['test_data\\script\\cms_dif\\delete\\a1.txt', '0.2', self.created, self.deleted,
+                     '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'ADD REASON FOR DELETION'],
+                    ['test_data\\script\\cms_dif\\delete\\no_match.txt', '0.5', self.created, self.deleted,
+                     '601D828FBB57D834291B7FE2433F81F4', 'ADD REASON FOR DELETION'],]
+        self.assertEqual(expected, result, "Problem with test for cms_dif, deletion")
 
     def test_css_arch(self):
         """Test for the css_archiving format. The files to delete are in subfolders."""
@@ -37,7 +71,36 @@ class MyTestCase(unittest.TestCase):
         output_directory = os.path.join('test_data', 'script')
         subprocess.run(f"python {script_path} css_arch {delete_directory} {input_directory} {output_directory}", shell=True)
 
-        # Verifies the contents of the log.
+        # Verifies the contents of the appraisal log.
+        # TODO update deleted file names to match the metadata.
+        result = csv_to_list(os.path.join('test_data', 'script', 'appraisal_delete_log_addition.csv'))
+        expected = [['prefix', 'first', 'middle', 'last', 'suffix', 'appellation', 'title', 'org', 'addr1', 'addr2',
+                     'addr3', 'addr4', 'city', 'state', 'zip', 'country', 'in_id', 'in_type', 'in_method', 'in_date',
+                     'in_topic', 'in_text', 'in_document_name', 'in_fillin', 'out_id', 'out_type', 'out_method',
+                     'out_date', 'out_topic', 'out_text', 'out_document_name', 'out_fillin',
+                     'in_document_name_split', 'out_document_name_split'],
+                    ['Ms.', 'Ann', 'A.', 'Anderson', 'BLANK', 'MD', 'BLANK', 'BLANK', '123 A St', 'BLANK', 'BLANK',
+                     'BLANK', 'A city', 'AL', '12345', 'BLANK', 'a100', 'General', 'Email', '20210101', 'Misc',
+                     'academy nomination', '..\\documents\\BlobExport\\objects\\111111.txt', 'BLANK', 'r100',
+                     'General', 'Email', '20210111', 'BLANK', 'BLANK',
+                     '..\\documents\\BlobExport\\indivletters\\000001.txt', 'BLANK',
+                     '..\\documents\\BlobExport\\objects\\111111.txt',
+                     '..\\documents\\BlobExport\\indivletters\\000001.txt'],
+                    ['Mr.', 'Bill', 'B.', 'Blue', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '234 B St', 'Apt 7', 'BLANK',
+                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1^B2',
+                     'Note', '..\\documents\\BlobExport\\objects\\222222.txt', 'BLANK', 'r200', 'General', 'Email',
+                     '20230212', 'B1^B2', 'BLANK',
+                     '..\\documents\\BlobExport\\objects\\B1.txt^..\\documents\\BlobExport\\objects\\B2.txt', 'BLANK',
+                     '..\\documents\\BlobExport\\objects\\222222.txt', '..\\documents\\BlobExport\\objects\\B1.txt'],
+                    ['Mr.', 'Bill', 'B.', 'Blue', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '234 B St', 'Apt 7', 'BLANK',
+                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1^B2',
+                     'Note', '..\\documents\\BlobExport\\objects\\222222.txt', 'BLANK', 'r200', 'General', 'Email',
+                     '20230212', 'B1^B2', 'BLANK',
+                     '..\\documents\\BlobExport\\objects\\B1.txt^..\\documents\\BlobExport\\objects\\B2.txt', 'BLANK',
+                     '..\\documents\\BlobExport\\objects\\222222.txt', '..\\documents\\BlobExport\\objects\\B2.txt']]
+        self.assertEqual(expected, result, "Problem with test for css_arch, appraisal")
+
+        # Verifies the contents of the deletion log.
         result = csv_to_list(os.path.join('test_data', 'script', 'file_deletion_log_addition.csv'))
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     ['test_data\\script\\css_archiving\\delete\\1.txt', '0.5', self.created, self.deleted,
@@ -52,18 +115,33 @@ class MyTestCase(unittest.TestCase):
                      self.deleted, '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'ADD REASON FOR DELETION'],
                     ['test_data\\script\\css_archiving\\delete\\responses\\A\\a2.txt', '8.4', self.created,
                      self.deleted, '76224F2F9007F02FB6D78CE43F7C2DCC', 'ADD REASON FOR DELETION']]
-        self.assertEqual(expected, result, "Problem with test for css_arch")
+        self.assertEqual(expected, result, "Problem with test for css_arch, deletion")
 
-    def test_css_diff(self):
-        """Test for the css_dif format. There files to delete are not in subfolders."""
+    def test_css_dif(self):
+        """Test for the css_dif format. The files to delete are not in subfolders and file3.txt is in the metadata twice."""
         # Runs the script.
         script_path = os.path.join('..', '..', 'additional_deletion.py')
         delete_directory = os.path.join('test_data', 'script', 'css_dif', 'delete')
         input_directory = os.path.join('test_data', 'script', 'css_dif', 'export')
         output_directory = os.path.join('test_data', 'script')
-        subprocess.run(f"python {script_path} css_arch {delete_directory} {input_directory} {output_directory}", shell=True)
+        subprocess.run(f"python {script_path} css_dif {delete_directory} {input_directory} {output_directory}", shell=True)
 
-        # Verifies the contents of the log.
+        # Verifies the contents of the appraisal log.
+        # TODO not detecting 1.txt
+        result = csv_to_list(os.path.join('test_data', 'script', 'appraisal_delete_log_addition.csv'))
+        expected = [['communication_type', 'approved_by', 'status', 'date_in', 'date_out', 'reminder_date',
+                    'update_date', 'response_type', 'group_name', 'city', 'state_code', 'zip_code', 'country',
+                    'document_type', 'communication_document_name', 'communication_document_id', 'file_location',
+                    'file_name', 'text'],
+                    ['usmail', 'BLANK', 'C', 'BLANK', 'BLANK', 'BLANK', 'BLANK', 'usmail', 'BLANK', 'Smyrna', 'GA',
+                     '30080-1944', 'USA', 'OUTGOING', '..\\documents\\file3.txt', 'file3.txt', ' ', 'BLANK', 'Against'],
+                    ['usmail', 'BLANK', 'C', '19990331', '19990402', 'BLANK', '19990331', 'usmail', 'INTTAX', ' ', ' ',
+                     'BLANK', 'POLAND', 'OUTGOING', '..\\documents\\file3.txt', 'file3.txt', ' ', 'BLANK', 'BLANK'],
+                    ['usmail', 'BLANK', 'C', '20000427', '20000427', 'BLANK', '20000427', 'usmail', 'TOUR5', 'Ellijay',
+                     'GA', '30540', 'USA', 'OUTGOING', '..\\documents\\1.txt', '1.txt', ' ', 'BLANK', 'Support']]
+        self.assertEqual(expected, result, "Problem with test for css_dif, appraisal")
+
+        # Verifies the contents of the deletion log.
         result = csv_to_list(os.path.join('test_data', 'script', 'file_deletion_log_addition.csv'))
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     ['test_data\\script\\css_dif\\delete\\1.txt', '0.5', self.created, self.deleted,
@@ -72,7 +150,7 @@ class MyTestCase(unittest.TestCase):
                      '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'ADD REASON FOR DELETION'],
                     ['test_data\\script\\css_dif\\delete\\file3.txt', '1.1', self.created, self.deleted,
                      '62FB2773F71B7CA59D7AF224C3CF9105', 'ADD REASON FOR DELETION']]
-        self.assertEqual(expected, result, "Problem with test for css_dif")
+        self.assertEqual(expected, result, "Problem with test for css_dif, deletion")
 
 
 if __name__ == '__main__':
