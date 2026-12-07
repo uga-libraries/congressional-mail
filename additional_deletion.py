@@ -91,7 +91,7 @@ def read_export_metadata(input_dir, export):
 
 
 def update_delete_log(log_path, file_path):
-    """Get information about the specified file and add it to the log"""
+    """Get information about the specified file and add it to the deletion log"""
 
     # Get the metadata values required for the log.
     # FileNotFoundError can happen due to path lengths or special characters.
@@ -121,17 +121,19 @@ if __name__ == '__main__':
             print(error)
         sys.exit(1)
 
+    # Reads the export metadata,
+    # which is needed for later removing these files from the redacted access version of the metadata.
+    md_df = read_export_metadata(input_directory, export_type)
+
     # Starts the deletion log, with a header.
     deletion_log_path = os.path.join(output_directory, 'file_deletion_log_addition.csv')
     with open(deletion_log_path, 'w', newline='') as deletion_log:
         deletion_log_writer = csv.writer(deletion_log)
         deletion_log_writer.writerow(['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'])
 
-    # Gets the path to every file in the delete_directory and adds it to the deletion log.
+    # Gets the path to every file in the delete_directory and adds it to both logs.
     for root, dirs, files in os.walk(delete_directory):
         for file in files:
             delete_file_path = os.path.join(root, file)
             update_delete_log(deletion_log_path, delete_file_path)
 
-    # Gets metadata rows for the appraisal delete log and saves to a csv in the output_directory.
-    md_df = read_export_metadata(input_directory, export_type)
