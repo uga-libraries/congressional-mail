@@ -75,14 +75,7 @@ def make_df(export, file_path):
                         'correspondence_text', 'code_type', 'code', 'code_description', 'inactive_flag']
         df = pd.DataFrame([['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', file_path,
                             'x', 'x', 'x', 'x', 'x', 'x']], columns=column_names)
-    elif export == 'css_dif':
-        column_names = ['communication_type', 'approved_by', 'status', 'date_in', 'date_out', 'reminder_date',
-                        'update_date', 'response_type', 'group_name', 'city', 'state_code', 'zip_code', 'country',
-                        'document_type', 'communication_document_name', 'communication_document_id', 'file_location',
-                        'file_name', 'text']
-        df = pd.DataFrame([['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', file_path,
-                            'x', 'x', 'x', 'x']], columns=column_names)
-    else:
+    elif export == 'css_arch':
         column_names = ['prefix', 'first', 'middle', 'last', 'suffix', 'appellation', 'title', 'org', 'addr1', 'addr2',
                         'addr3', 'addr4', 'city', 'state', 'zip', 'country', 'in_id', 'in_type', 'in_method', 'in_date',
                         'in_topic', 'in_text', 'in_document_name', 'in_fillin', 'out_id', 'out_type', 'out_method',
@@ -91,6 +84,13 @@ def make_df(export, file_path):
         df = pd.DataFrame([['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x',
                             'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x',
                             file_path, file_path]], columns=column_names)
+    elif export == 'css_dif':
+        column_names = ['communication_type', 'approved_by', 'status', 'date_in', 'date_out', 'reminder_date',
+                        'update_date', 'response_type', 'group_name', 'city', 'state_code', 'zip_code', 'country',
+                        'document_type', 'communication_document_name', 'communication_document_id', 'file_location',
+                        'file_name', 'text']
+        df = pd.DataFrame([['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', file_path,
+                            'x', 'x', 'x', 'x']], columns=column_names)
 
     return df
 
@@ -108,15 +108,15 @@ def read_export_metadata(input_dir, export):
                    '2D':os.path.join(input_dir,'2D.out'),
                    '8A':os.path.join(input_dir,'8A.out')}
         df = cms_dif.read_metadata(md_path)
+    elif export == 'css_arch':
+        md_path = os.path.join(input_dir, 'archiving_correspondence.dat')
+        df = css_arch.read_metadata(md_path)
     elif export == 'css_dif':
         md_path = {'1B':os.path.join(input_dir,'out_1B.dat'),
                    '2A':os.path.join(input_dir,'out_2A.dat'),
                    '2C':os.path.join(input_dir,'out_2C.dat'),
                    '2D':os.path.join(input_dir,'out_2D.dat')}
         df = css_dif.read_metadata(md_path)
-    else:
-        md_path = os.path.join(input_dir, 'archiving_correspondence.dat')
-        df = css_arch.read_metadata(md_path)
 
     return df
 
@@ -128,10 +128,10 @@ def update_appraisal_log(output_dir, export, df, file_path):
     # Which column(s) are searched depends on the export.
     if export == 'cms_dif':
         df_match = df[df['correspondence_document_name'] == file_path]
+    elif export == 'css_arch':
+        df_match = df[(df['in_document_name_split'] == file_path) | (df['out_document_name_split'] == file_path)]
     elif export == 'css_dif':
         df_match = df[df['communication_document_name'] == file_path]
-    else:
-        df_match = df[(df['in_document_name_split'] == file_path)|(df['out_document_name_split'] == file_path)]
 
     # If there were no matches, makes a df with one row that just contains the file path in the document column,
     # as a record of matching problems.
