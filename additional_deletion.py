@@ -22,6 +22,9 @@ import os
 import pandas as pd
 import sys
 import time
+import cms_data_interchange_format as cms_dif
+import css_archiving_format as css_arch
+import css_data_interchange_format as css_dif
 
 
 def check_arguments(arg_list):
@@ -59,6 +62,32 @@ def check_arguments(arg_list):
         errors.append("More than the expected four required arguments were provided")
 
     return export, delete_dir, input_dir, output_dir, errors
+
+
+def read_export_metadata(input_dir, export):
+    """Read the export metadata file(s) and return it as a single pandas dataframe"""
+
+    # Calculates the path or paths to the metadata in the input_directory
+    # and calls the read_metadata() function for this export type.
+    if export == 'cms_dif':
+        md_path = {'1B':os.path.join(input_dir,'1B.out'),
+                   '2A':os.path.join(input_dir,'2A.out'),
+                   '2B':os.path.join(input_dir,'2B.out'),
+                   '2C':os.path.join(input_dir,'2C.out'),
+                   '2D':os.path.join(input_dir,'2D.out'),
+                   '8A':os.path.join(input_dir,'8A.out')}
+        df = cms_dif.read_metadata(md_path)
+    elif export == 'css_dif':
+        md_path = {'1B':os.path.join(input_dir,'out_1B.dat'),
+                   '2A':os.path.join(input_dir,'out_2A.dat'),
+                   '2C':os.path.join(input_dir,'out_2C.dat'),
+                   '2D':os.path.join(input_dir,'out_2D.dat')}
+        df = css_dif.read_metadata(md_path)
+    else:
+        md_path = os.path.join(input_dir, 'archiving_correspondence.dat')
+        df = css_arch.read_metadata(md_path)
+
+    return df
 
 
 def update_delete_log(log_path, file_path):
@@ -105,3 +134,4 @@ if __name__ == '__main__':
             update_delete_log(deletion_log_path, delete_file_path)
 
     # Gets metadata rows for the appraisal delete log and saves to a csv in the output_directory.
+    md_df = read_export_metadata(input_directory, export_type)
