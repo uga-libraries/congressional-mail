@@ -32,7 +32,7 @@ class MyTestCase(unittest.TestCase):
         result = csv_to_list(self.deletion_log_path)
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     [delete_file_path, '0.9', self.created, self.deleted, '03AEF5F2106BF4BF76686FE2A1990403',
-                     'Additional deletion: ADD REASON']]
+                     'ADD REASON FOR DELETION']]
         self.assertEqual(expected, result, "Problem with test for one_file")
 
     def test_two_file(self):
@@ -49,9 +49,9 @@ class MyTestCase(unittest.TestCase):
         result = csv_to_list(self.deletion_log_path)
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     [delete_file_path_1, '0.9', self.created, self.deleted, '03AEF5F2106BF4BF76686FE2A1990403',
-                     'Additional deletion: ADD REASON'],
+                     'ADD REASON FOR DELETION'],
                     [delete_file_path_2, '3.1', self.created, self.deleted, 'D27A6FB5D63CDF6E66890E7658E89FD7',
-                     'Additional deletion: ADD REASON']]
+                     'ADD REASON FOR DELETION']]
         self.assertEqual(expected, result, "Problem with test for two_files")
 
 

@@ -73,7 +73,7 @@ def update_delete_log(log_path, file_path):
             file_data = f.read()
         md5 = hashlib.md5(file_data).hexdigest().upper()
         date_d = date.today().strftime('%Y-%m-%d')
-        row = [file_path, size_kb, date_c, date_d, md5, 'Additional deletion: ADD REASON']
+        row = [file_path, size_kb, date_c, date_d, md5, 'ADD REASON FOR DELETION']
     except FileNotFoundError:
         row = [file_path, None, None, None, None, 'Additional deletion: FileNotFoundError']
 
