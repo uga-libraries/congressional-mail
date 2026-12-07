@@ -143,6 +143,37 @@ class MyTestCase(unittest.TestCase):
                      '..\\documents\\formletters\\no_match.doc', 'x', 'x', 'x', 'x']]
         self.assertEqual(expected, result, "Problem with test for css_dif_none")
 
+    def test_log_exists(self):
+        """Test for the log already exists and should be added to"""
+        # Makes variables and runs the function being tested twice.
+        output_directory = os.path.join('test_data', 'update_appraisal_log')
+        md_df = pd.read_csv(os.path.join(output_directory, 'css_arch_md.csv'), dtype=str)
+        update_appraisal_log(output_directory, 'css_arch', md_df, '..\\documents\\indivletters\\000001.txt')
+        update_appraisal_log(output_directory, 'css_arch', md_df, '..\\documents\\objects\\222222.txt')
+
+        # Verifies the contents of the log
+        result = csv_to_list(os.path.join(output_directory, 'appraisal_delete_log_addition.csv'))
+        expected = [['prefix', 'first', 'middle', 'last', 'suffix', 'appellation', 'title', 'org', 'addr1', 'addr2',
+                     'addr3', 'addr4', 'city', 'state', 'zip', 'country', 'in_id', 'in_type', 'in_method', 'in_date',
+                     'in_topic', 'in_text', 'in_document_name', 'in_fillin', 'out_id', 'out_type', 'out_method',
+                     'out_date', 'out_topic', 'out_text', 'out_document_name', 'out_fillin',
+                     'in_document_name_split', 'out_document_name_split'],
+                    ['Ms.', 'Ann', 'A.', 'Anderson', 'BLANK', 'MD', 'BLANK', 'BLANK', '123 A St', 'BLANK', 'BLANK',
+                     'BLANK', 'A city', 'AL', '12345', 'BLANK', 'a100', 'General', 'Email', '20210101', 'Misc',
+                     'academy nomination', '..\\documents\\attach\\private.txt', 'BLANK', 'r100', 'General', 'Email',
+                     '20210111', 'BLANK', 'BLANK', '..\\documents\\indivletters\\000001.txt', 'BLANK',
+                     '..\\documents\\attach\\private.txt', '..\\documents\\indivletters\\000001.txt'],
+                    ['Mr.', 'Bill', 'B.', 'Blue', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '234 B St', 'Apt 7', 'BLANK',
+                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1^B2',
+                     'Note', '..\\documents\\objects\\222222.txt', 'BLANK', 'r200', 'General', 'Email', '20230212',
+                     'B1^B2', 'BLANK', '..\\documents\\form\\B1.txt^..\\documents\\attach\\private.txt', 'BLANK',
+                     '..\\documents\\objects\\222222.txt', '..\\documents\\form\\B1.txt'],
+                    ['Mr.', 'Bill', 'B.', 'Blue', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '234 B St', 'Apt 7', 'BLANK',
+                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1^B2',
+                     'Note', '..\\documents\\objects\\222222.txt', 'BLANK', 'r200', 'General', 'Email', '20230212',
+                     'B1^B2', 'BLANK', '..\\documents\\form\\B1.txt^..\\documents\\attach\\private.txt', 'BLANK',
+                     '..\\documents\\objects\\222222.txt', '..\\documents\\attach\\private.txt'],]
+        self.assertEqual(expected, result, "Problem with test for log_exists")
 
 if __name__ == '__main__':
     unittest.main()
