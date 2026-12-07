@@ -1,0 +1,4 @@
+communication_type,approved_by,status,date_in,date_out,reminder_date,update_date,response_type,group_name,city,state_code,zip_code,country,document_type,communication_document_name,communication_document_id,file_location,file_name,text
+usmail,,C,,,,,usmail,,Smyrna,GA,30080-1944,USA,OUTGOING,..\documents\formletters\Airline Passenger BOR Act2 1999.doc,Airline Passenger BOR Act2 1999, ,,Against'
+usmail,,C,19990331,19990402,,19990331,usmail,INTTAX, , ,,POLAND,OUTGOING,..\documents\formletters\inttax.doc,inttax.doc, ,,'
+usmail,,C,20000427,20000427,,20000427,usmail,TOUR5,Ellijay,GA,30540,USA,OUTGOING,..\documents\formletters\flag.doc,flag.doc, ,,Support
