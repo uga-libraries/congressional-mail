@@ -64,6 +64,37 @@ def check_arguments(arg_list):
     return export, delete_dir, input_dir, output_dir, errors
 
 
+def make_df(export, file_path):
+    """Make a dataframe with one row, empty except for the file_path, for the appraisal log,
+    which is used when the file_path does not match the metadata (likely an error)"""
+
+    if export == 'cms_dif':
+        column_names = ['correspondence_type', 'staff', 'date_in', 'date_out', 'tickler_date', 'update_date',
+                        'response_type', 'city', 'state', 'zip_code', 'country', 'correspondence_code', 'position',
+                        '2C_sequence_number', 'document_type', 'correspondence_document_name', 'file_location',
+                        'correspondence_text', 'code_type', 'code', 'code_description', 'inactive_flag']
+        df = pd.DataFrame([['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', file_path,
+                            'x', 'x', 'x', 'x', 'x', 'x']], columns=column_names)
+    elif export == 'css_dif':
+        column_names = ['communication_type', 'approved_by', 'status', 'date_in', 'date_out', 'reminder_date',
+                        'update_date', 'response_type', 'group_name', 'city', 'state_code', 'zip_code', 'country',
+                        'document_type', 'communication_document_name', 'communication_document_id', 'file_location',
+                        'file_name', 'text']
+        df = pd.DataFrame([['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', file_path,
+                            'x', 'x', 'x', 'x']], columns=column_names)
+    else:
+        column_names = ['prefix', 'first', 'middle', 'last', 'suffix', 'appellation', 'title', 'org', 'addr1', 'addr2',
+                        'addr3', 'addr4', 'city', 'state', 'zip', 'country', 'in_id', 'in_type', 'in_method', 'in_date',
+                        'in_topic', 'in_text', 'in_document_name', 'in_fillin', 'out_id', 'out_type', 'out_method',
+                        'out_date', 'out_topic', 'out_text', 'out_document_name', 'out_fillin',
+                        'in_document_name_split', 'out_document_name_split']
+        df = pd.DataFrame([['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x',
+                            'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x',
+                            file_path, file_path]], columns=column_names)
+
+    return df
+
+
 def read_export_metadata(input_dir, export):
     """Read the export metadata file(s) and return it as a single pandas dataframe"""
 
@@ -88,6 +119,31 @@ def read_export_metadata(input_dir, export):
         df = css_arch.read_metadata(md_path)
 
     return df
+
+
+def update_appraisal_log(output_dir, export, df, file_path):
+    """Find rows in the metadata df related to this file and add it to the appraisal log"""
+
+    # Gets all rows where the file path matches the document column.
+    # Which column(s) are searched depends on the export.
+    if export == 'cms_dif':
+        df_match = df[df['correspondence_document_name'] == file_path]
+    elif export == 'css_dif':
+        df_match = df[df['communication_document_name'] == file_path]
+    else:
+        df_match = df[(df['in_document_name_split'] == file_path)|(df['out_document_name_split'] == file_path)]
+
+    # If there were no matches, makes a df with one row that just contains the file path in the document column,
+    # as a record of matching problems.
+    if len(df_match) == 0:
+        df_match = make_df(export, file_path)
+
+    # Adds to the log if it already exists, or starts the log with a header if it doesn't.
+    log_path = os.path.join(output_dir, 'appraisal_delete_log_addition.csv')
+    if os.path.exists(log_path):
+        df_match.to_csv(log_path, header=False, index=False, mode='a')
+    else:
+        df_match.to_csv(log_path, header=True, index=False)
 
 
 def update_delete_log(log_path, file_path):
@@ -135,5 +191,7 @@ if __name__ == '__main__':
     for root, dirs, files in os.walk(delete_directory):
         for file in files:
             delete_file_path = os.path.join(root, file)
+            appraise_file_path = delete_file_path.replace(delete_directory, '..\documents')
+            update_appraisal_log(output_directory, export_type, md_df, appraise_file_path)
             update_delete_log(deletion_log_path, delete_file_path)
 
