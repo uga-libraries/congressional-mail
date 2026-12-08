@@ -18,7 +18,7 @@ class MyTestCase(unittest.TestCase):
     def setUp(self):
         """Variables used in all the tests"""
         # NOTE: the created date needs to be updated to match the local copy of test data
-        self.created = '2026-12-07'
+        self.created = '2026-12-04'
         self.deleted = date.today().strftime('%Y-%m-%d')
 
     def tearDown(self):
@@ -71,7 +71,6 @@ class MyTestCase(unittest.TestCase):
         subprocess.run(f"python {script_path} css_arch {delete_directory} {input_directory} {output_directory}", shell=True)
 
         # Verifies the contents of the appraisal log.
-        # TODO update deleted file names to match the metadata.
         result = csv_to_list(os.path.join('test_data', 'script', 'appraisal_delete_log_addition.csv'))
         expected = [['prefix', 'first', 'middle', 'last', 'suffix', 'appellation', 'title', 'org', 'addr1', 'addr2',
                      'addr3', 'addr4', 'city', 'state', 'zip', 'country', 'in_id', 'in_type', 'in_method', 'in_date',
@@ -80,23 +79,39 @@ class MyTestCase(unittest.TestCase):
                      'in_document_name_split', 'out_document_name_split'],
                     ['Ms.', 'Ann', 'A.', 'Anderson', 'BLANK', 'MD', 'BLANK', 'BLANK', '123 A St', 'BLANK', 'BLANK',
                      'BLANK', 'A city', 'AL', '12345', 'BLANK', 'a100', 'General', 'Email', '20210101', 'Misc',
-                     'academy nomination', '..\\documents\\BlobExport\\objects\\111111.txt', 'BLANK', 'r100',
-                     'General', 'Email', '20210111', 'BLANK', 'BLANK',
-                     '..\\documents\\BlobExport\\indivletters\\000001.txt', 'BLANK',
-                     '..\\documents\\BlobExport\\objects\\111111.txt',
-                     '..\\documents\\BlobExport\\indivletters\\000001.txt'],
+                     'academy nom', '..\\documents\\objects\\111111.txt^..\\documents\\1.txt', 'BLANK', 'r100',
+                     'General', 'Email', '20210111', 'BLANK', 'BLANK', '..\\documents\\responses\\ag.txt', 'BLANK',
+                     '..\\documents\\1.txt', '..\\documents\\responses\\ag.txt'],
                     ['Mr.', 'Bill', 'B.', 'Blue', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '234 B St', 'Apt 7', 'BLANK',
-                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1^B2',
-                     'Note', '..\\documents\\BlobExport\\objects\\222222.txt', 'BLANK', 'r200', 'General', 'Email',
-                     '20230212', 'B1^B2', 'BLANK',
-                     '..\\documents\\BlobExport\\objects\\B1.txt^..\\documents\\BlobExport\\objects\\B2.txt', 'BLANK',
-                     '..\\documents\\BlobExport\\objects\\222222.txt', '..\\documents\\BlobExport\\objects\\B1.txt'],
+                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1',
+                     'Note', '..\\documents\\objects\\level2\\file2.txt', 'BLANK', 'r200', 'General', 'Email',
+                     '20230212', 'B1', 'BLANK', '..\\documents\\responses\\A\\a1.txt', 'BLANK',
+                     '..\\documents\\objects\\level2\\file2.txt', '..\\documents\\responses\\A\\a1.txt'],
+                    ['Mr.', 'Clive', 'C.', 'Cooper', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '345 C St', 'BLANK', 'BLANK',
+                     'BLANK', 'C city', 'CO', '34567', 'BLANK', 'c300', 'General', 'Email', '20240303', 'Misc',
+                     'Maybe case work', '..\\documents\\objects\\level2\\level3\\file3.txt', 'BLANK', 'r300',
+                     'General', 'Email', '20240313', 'B1', 'BLANK', '..\\documents\\responses\\A\\a2.txt', 'BLANK',
+                     '..\\documents\\objects\\level2\\level3\\file3.txt', '..\\documents\\responses\\A\\a2.txt'],
+                    ['Ms.', 'Ann', 'A.', 'Anderson', 'BLANK', 'MD', 'BLANK', 'BLANK', '123 A St', 'BLANK', 'BLANK',
+                     'BLANK', 'A city', 'AL', '12345', 'BLANK', 'a100', 'General', 'Email', '20210101', 'Misc',
+                     'academy nom', '..\\documents\\objects\\111111.txt^..\\documents\\1.txt', 'BLANK', 'r100',
+                     'General', 'Email', '20210111', 'BLANK', 'BLANK', '..\\documents\\responses\\ag.txt', 'BLANK',
+                     '..\\documents\\objects\\111111.txt', '..\\documents\\responses\\ag.txt'],
+                    ['Ms.', 'Ann', 'A.', 'Anderson', 'BLANK', 'MD', 'BLANK', 'BLANK', '123 A St', 'BLANK', 'BLANK',
+                     'BLANK', 'A city', 'AL', '12345', 'BLANK', 'a100', 'General', 'Email', '20210101', 'Misc',
+                     'academy nom', '..\\documents\\objects\\111111.txt^..\\documents\\1.txt', 'BLANK', 'r100',
+                     'General', 'Email', '20210111', 'BLANK', 'BLANK', '..\\documents\\responses\\ag.txt', 'BLANK',
+                     '..\\documents\\1.txt', '..\\documents\\responses\\ag.txt'],
                     ['Mr.', 'Bill', 'B.', 'Blue', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '234 B St', 'Apt 7', 'BLANK',
-                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1^B2',
-                     'Note', '..\\documents\\BlobExport\\objects\\222222.txt', 'BLANK', 'r200', 'General', 'Email',
-                     '20230212', 'B1^B2', 'BLANK',
-                     '..\\documents\\BlobExport\\objects\\B1.txt^..\\documents\\BlobExport\\objects\\B2.txt', 'BLANK',
-                     '..\\documents\\BlobExport\\objects\\222222.txt', '..\\documents\\BlobExport\\objects\\B2.txt']]
+                     'BLANK', 'B city', 'WY', '23456', 'BLANK', 'b200', 'General', 'Email', '20230202', 'B1',
+                     'Note', '..\\documents\\objects\\level2\\file2.txt', 'BLANK', 'r200', 'General', 'Email',
+                     '20230212', 'B1', 'BLANK', '..\\documents\\responses\\A\\a1.txt', 'BLANK',
+                     '..\\documents\\objects\\level2\\file2.txt', '..\\documents\\responses\\A\\a1.txt'],
+                    ['Mr.', 'Clive', 'C.', 'Cooper', 'BLANK', 'BLANK', 'BLANK', 'BLANK', '345 C St', 'BLANK', 'BLANK',
+                     'BLANK', 'C city', 'CO', '34567', 'BLANK', 'c300', 'General', 'Email', '20240303', 'Misc',
+                     'Maybe case work', '..\\documents\\objects\\level2\\level3\\file3.txt', 'BLANK', 'r300',
+                     'General', 'Email', '20240313', 'B1', 'BLANK', '..\\documents\\responses\\A\\a2.txt', 'BLANK',
+                     '..\\documents\\objects\\level2\\level3\\file3.txt', '..\\documents\\responses\\A\\a2.txt']]
         self.assertEqual(expected, result, "Problem with test for css_arch, appraisal")
 
         # Verifies the contents of the deletion log.
