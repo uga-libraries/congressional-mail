@@ -195,3 +195,10 @@ if __name__ == '__main__':
             update_appraisal_log(output_directory, export_type, md_df, appraise_file_path)
             update_delete_log(deletion_log_path, delete_file_path)
 
+    # Removes duplicate rows in the appraisal log for css archiving,
+    # which happens if both in and out documents match, or if multiple delimited documents match.
+    if export_type == 'css_arch':
+        appraisal_log_path = os.path.join(output_directory, 'appraisal_delete_log_addition.csv')
+        log_df = pd.read_csv(appraisal_log_path, dtype=str)
+        log_df.drop_duplicates(inplace=True)
+        log_df.to_csv(appraisal_log_path, index=False)
