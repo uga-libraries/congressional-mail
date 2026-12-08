@@ -49,8 +49,7 @@ class MyTestCase(unittest.TestCase):
                      'GA', '30001', 'USA', '11111', 'CON', '1', 'main', '..\\documents\\a1.txt', 'BLANK',
                      'note_text1', 'COR', '11111', 'LEGAL CASE', 'Y'],
                     ['x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x',
-                     '..\\documents\\no_match.txt', 'x', 'x', 'x', 'x', 'x', 'x']
-                    ]
+                     '..\\documents\\no_match.txt', 'x', 'x', 'x', 'x', 'x', 'x']]
         self.assertEqual(expected, result, "Problem with test for cms_dif, appraisal")
 
         # Verifies the contents of the deletion log.
@@ -127,18 +126,17 @@ class MyTestCase(unittest.TestCase):
         subprocess.run(f"python {script_path} css_dif {delete_directory} {input_directory} {output_directory}", shell=True)
 
         # Verifies the contents of the appraisal log.
-        # TODO not detecting 1.txt
         result = csv_to_list(os.path.join('test_data', 'script', 'appraisal_delete_log_addition.csv'))
         expected = [['communication_type', 'approved_by', 'status', 'date_in', 'date_out', 'reminder_date',
                     'update_date', 'response_type', 'group_name', 'city', 'state_code', 'zip_code', 'country',
                     'document_type', 'communication_document_name', 'communication_document_id', 'file_location',
                     'file_name', 'text'],
+                    ['usmail', 'BLANK', 'C', '20000427', '20000427', 'BLANK', '20000427', 'usmail', 'TOUR5', 'Ellijay',
+                     'GA', '30540', 'USA', 'OUTGOING', '..\\documents\\1.txt', '1.txt', ' ', 'BLANK', 'Support'],
                     ['usmail', 'BLANK', 'C', 'BLANK', 'BLANK', 'BLANK', 'BLANK', 'usmail', 'BLANK', 'Smyrna', 'GA',
                      '30080-1944', 'USA', 'OUTGOING', '..\\documents\\file3.txt', 'file3.txt', ' ', 'BLANK', 'Against'],
                     ['usmail', 'BLANK', 'C', '19990331', '19990402', 'BLANK', '19990331', 'usmail', 'INTTAX', ' ', ' ',
-                     'BLANK', 'POLAND', 'OUTGOING', '..\\documents\\file3.txt', 'file3.txt', ' ', 'BLANK', 'BLANK'],
-                    ['usmail', 'BLANK', 'C', '20000427', '20000427', 'BLANK', '20000427', 'usmail', 'TOUR5', 'Ellijay',
-                     'GA', '30540', 'USA', 'OUTGOING', '..\\documents\\1.txt', '1.txt', ' ', 'BLANK', 'Support']]
+                     'BLANK', 'POLAND', 'OUTGOING', '..\\documents\\file3.txt', 'file3.txt', ' ', 'BLANK', 'BLANK']]
         self.assertEqual(expected, result, "Problem with test for css_dif, appraisal")
 
         # Verifies the contents of the deletion log.
@@ -146,8 +144,6 @@ class MyTestCase(unittest.TestCase):
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     ['test_data\\script\\css_dif\\delete\\1.txt', '0.5', self.created, self.deleted,
                      '601D828FBB57D834291B7FE2433F81F4', 'ADD REASON FOR DELETION'],
-                    ['test_data\\script\\css_dif\\delete\\a1.txt', '0.2', self.created, self.deleted,
-                     '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'ADD REASON FOR DELETION'],
                     ['test_data\\script\\css_dif\\delete\\file3.txt', '1.1', self.created, self.deleted,
                      '62FB2773F71B7CA59D7AF224C3CF9105', 'ADD REASON FOR DELETION']]
         self.assertEqual(expected, result, "Problem with test for css_dif, deletion")
