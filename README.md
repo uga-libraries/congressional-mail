@@ -16,19 +16,23 @@ We intend to phase out data interchange and focus on archiving, or else would ha
 
 ### Installation
 
-### Script Arguments
+### Export Scripts (cms_data_interchange_format.py, css_archiving_format.py, css_data_interchange_format.py)
+
+These are the primary scripts. Use the script for the export type.
 
 appraisal_delete_log.csv (created in appraisal_review mode) must be in the output_directory before running appraisal_delete or access modes.
 restriction_review.csv (created in appraisal_review mode) must be in the output_directory before running access mode.
 topics_sort_metadata.csv and topics_sort_complete.txt must be in the output_directory before running access_restart mode.
 The output_directory is the parent folder of input_directory
 
-input_directory: path to the folder with the export
-This is required by all the scripts.
-The export directory will be named Lastname_Constituent_Mail_Export (UGA naming convention)
-and contain the metadata files and a folder named "documents" with the letters.
+Script arguments:
+   * input_directory: path to the folder with the export
+     This is required by all the scripts.
+     The export directory will be named Lastname_Constituent_Mail_Export (UGA naming convention)
+     and contain the metadata files and a folder named "documents" with the letters.
+   * script_mode: accession, appraisal_review, appraisal_delete, access, access_restart
 
-script_mode: accession, appraisal_review, appraisal_delete, access, access_restart
+An explanation of script modes:
 
 accession
 * Make metadata matching reports
@@ -52,6 +56,19 @@ access
 access_restart (implemented with cms_dif and css_archiving)
 * Continue sorting by topic where access mode left off.
 * Make inventory for finding aid.
+
+### Additional Deletion Script
+
+This script works on all export types to implement manual review for files to delete.
+Move all files to be deleted to a single directory prior to running the script.
+It will make a logs to add to file_deletion_log.csv (documenting what is deleted)
+and appraisal_delete_log.csv (to remove these metadata rows from the redacted access copy of the metadata).
+
+script arguments (all required):
+   * export_type: cms_dif, css_arch, or css_dif
+   * delete_directory: path to the folder with files to delete (may contain subfolders)
+   * input_directory: path to the folder with the export
+   * output_directory: path to the folder where script outputs will be saved
 
 ### Testing
 
