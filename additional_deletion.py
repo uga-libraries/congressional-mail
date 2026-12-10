@@ -126,10 +126,14 @@ def update_appraisal_log(output_dir, export, df, file_path):
 
     # Gets all rows where the file path matches the document column.
     # Which column(s) are searched depends on the export.
+    # DIF has one document column with a single document path.
+    # Archiving has two document columns (in and out) and they can contain multiple paths (delimited by ^)
     if export == 'cms_dif':
         df_match = df[df['correspondence_document_name'] == file_path]
     elif export == 'css_arch':
-        df_match = df[(df['in_document_name_split'] == file_path) | (df['out_document_name_split'] == file_path)]
+        # regex=False is to prevent an error for searching for a path, which contains backslashes.
+        docs = ['in_document_name', 'out_document_name']
+        df_match = df[df[docs].astype(str).agg('|'.join, axis=1).str.contains(file_path, na=False, regex=False)]
     elif export == 'css_dif':
         df_match = df[df['communication_document_name'] == file_path]
 
