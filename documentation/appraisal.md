@@ -231,9 +231,18 @@ Check all other folders except indivletters and objects (too large and rarely or
 Even if the folder is named casework, check it. If it is just form letters or other templates, it is ok to keep.
 Only delete if it is about an individual's situation.
 
-If you decide to delete, that process is TBD.
-Put them in a separate folder for now.
-Metadata for these files needs to be added to the file_deletion_log.csv, alongside the files deleted by the appraisal mode of the script.
+If you decide to delete any files:
+1. Move the files to a separate folder, replicating any subfolders so they can be matched to the metadata later.
+2. Run additional_deletion.py, which will make 2 logs of the files but not delete anything.
+3. Verify file_deletion_log_addition.csv has the expected number of files, 
+   and then copy the contents to file_deletion_log_addition.csv
+4. Check appraisal_delete_log_addition.csv for rows that didn't match the metadata (will have x in most cells), 
+   which may mean the expected file path was not formed correctly (when define variable appraise_file_path). 
+   It also may just not be in the metadata.
+   Update the file path if needed and run the script again.
+   Once you're confident in it, copy the contents to appraisal_delete_log.csv 
+   so these rows will be left out of the access copy of the metadata.
+5. Delete the files.
 
 ## Metadata Review
 
