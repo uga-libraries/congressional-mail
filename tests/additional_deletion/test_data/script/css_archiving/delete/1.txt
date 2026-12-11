@@ -1,4 +1,4 @@
-File to be deleted.
+File to delete.
 
 Text Text Text Text Text Text Text Text Text Text Text Text 
 Text Text Text Text Text Text Text Text Text Text Text Text 

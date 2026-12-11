@@ -18,7 +18,7 @@ class MyTestCase(unittest.TestCase):
     def setUp(self):
         """Variables used in all the tests"""
         # NOTE: the created date needs to be updated to match the local copy of test data
-        self.created = '2026-12-04'
+        self.created = '2026-12-11'
         self.deleted = date.today().strftime('%Y-%m-%d')
 
     def tearDown(self):
@@ -56,9 +56,9 @@ class MyTestCase(unittest.TestCase):
         result = csv_to_list(os.path.join('test_data', 'script', 'file_deletion_log_addition.csv'))
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     ['test_data\\script\\cms_dif\\delete\\a1.txt', '0.2', self.created, self.deleted,
-                     '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'ADD REASON FOR DELETION'],
+                     '9DF1607BEECF9E22F6942767A90CF3F5', 'ADD REASON FOR DELETION'],
                     ['test_data\\script\\cms_dif\\delete\\no_match.txt', '0.5', self.created, self.deleted,
-                     '601D828FBB57D834291B7FE2433F81F4', 'ADD REASON FOR DELETION'],]
+                     'FF7A46C670E7F1906A3E02F001EC458B', 'ADD REASON FOR DELETION'],]
         self.assertEqual(expected, result, "Problem with test for cms_dif, deletion")
 
     def test_css_arch(self):
@@ -133,23 +133,23 @@ class MyTestCase(unittest.TestCase):
         result = csv_to_list(os.path.join('test_data', 'script', 'file_deletion_log_addition.csv'))
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     ['test_data\\script\\css_archiving\\delete\\1.txt', '0.5', self.created, self.deleted,
-                     '601D828FBB57D834291B7FE2433F81F4', 'ADD REASON FOR DELETION'],
+                     '4324FD18F37619EAF1E0C5F044274517', 'ADD REASON FOR DELETION'],
                     ['test_data\\script\\css_archiving\\delete\\objects\\01.txt', '0.1', self.created,
-                     self.deleted, 'D6C41B08468B6B49D009E003FC120227', 'ADD REASON FOR DELETION'],
-                    ['test_data\\script\\css_archiving\\delete\\objects\\02.txt', '0.2', self.created,
-                     self.deleted, '58DF7C6C5B07A2A0B5067DFFD28DE90C', 'ADD REASON FOR DELETION'],
-                    ['test_data\\script\\css_archiving\\delete\\objects\\level2\\file2.txt', '0.5', self.created,
-                     self.deleted, 'A3A5C812700D98C5CA36D8CDC6C8CC36', 'ADD REASON FOR DELETION'],
-                    ['test_data\\script\\css_archiving\\delete\\objects\\level2\\level3\\file3.txt', '1.1',
-                     self.created, self.deleted, '62FB2773F71B7CA59D7AF224C3CF9105', 'ADD REASON FOR DELETION'],
+                     self.deleted, '6CE611DF66C3CE132015593A38D0C4A6', 'ADD REASON FOR DELETION'],
+                    ['test_data\\script\\css_archiving\\delete\\objects\\02.txt', '0.1', self.created,
+                     self.deleted, '4ED92F6378FB98B0049DDD791F81B173', 'ADD REASON FOR DELETION'],
+                    ['test_data\\script\\css_archiving\\delete\\objects\\level2\\file2.txt', '0.4', self.created,
+                     self.deleted, '03A4381EFFF11EBE398614436568DADC', 'ADD REASON FOR DELETION'],
+                    ['test_data\\script\\css_archiving\\delete\\objects\\level2\\level3\\file3.txt', '1.0',
+                     self.created, self.deleted, '160DD4909B89C71B0FE27E58BE98BD03', 'ADD REASON FOR DELETION'],
                     ['test_data\\script\\css_archiving\\delete\\responses\\ag.txt', '0.2', self.created,
-                     self.deleted, 'BA3EE3A98364B8C26C42A2E61A6F77EC', 'ADD REASON FOR DELETION'],
+                     self.deleted, '6F154E6892C215946B13275AAB85D06F', 'ADD REASON FOR DELETION'],
                     ['test_data\\script\\css_archiving\\delete\\responses\\r1.txt', '0.4', self.created,
-                     self.deleted, '0076AC6853B5C3A8EA4F0377AE237AE4', 'ADD REASON FOR DELETION'],
-                    ['test_data\\script\\css_archiving\\delete\\responses\\A\\a1.txt', '0.2', self.created,
-                     self.deleted, '0C20DFDA12E5E6F2B6B1C50CBBB4E8A2', 'ADD REASON FOR DELETION'],
-                    ['test_data\\script\\css_archiving\\delete\\responses\\A\\a2.txt', '8.4', self.created,
-                     self.deleted, '76224F2F9007F02FB6D78CE43F7C2DCC', 'ADD REASON FOR DELETION']]
+                     self.deleted, 'ED2FB3DF0671BFFF16544F12A1235264', 'ADD REASON FOR DELETION'],
+                    ['test_data\\script\\css_archiving\\delete\\responses\\A\\a1.txt', '0.1', self.created,
+                     self.deleted, '958BEA287D6CB9971385F8B20700BB4F', 'ADD REASON FOR DELETION'],
+                    ['test_data\\script\\css_archiving\\delete\\responses\\A\\a2.txt', '0.1', self.created,
+                     self.deleted, '44EE9151EA5889DACB2B64A64467C90C', 'ADD REASON FOR DELETION']]
         self.assertEqual(expected, result, "Problem with test for css_arch, deletion")
 
     def test_css_dif(self):
@@ -180,8 +180,8 @@ class MyTestCase(unittest.TestCase):
         expected = [['File', 'SizeKB', 'DateCreated', 'DateDeleted', 'MD5', 'Notes'],
                     ['test_data\\script\\css_dif\\delete\\1.txt', '0.5', self.created, self.deleted,
                      '601D828FBB57D834291B7FE2433F81F4', 'ADD REASON FOR DELETION'],
-                    ['test_data\\script\\css_dif\\delete\\file3.txt', '1.1', self.created, self.deleted,
-                     '62FB2773F71B7CA59D7AF224C3CF9105', 'ADD REASON FOR DELETION']]
+                    ['test_data\\script\\css_dif\\delete\\file3.txt', '1.0', self.created, self.deleted,
+                     'E48EA76394FDC1FB2904CD8A543DE2DF', 'ADD REASON FOR DELETION']]
         self.assertEqual(expected, result, "Problem with test for css_dif, deletion")
 
 
