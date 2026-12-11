@@ -56,3 +56,7 @@ if __name__ == '__main__':
 
     # Verifies script arguments and assigns to variables. Quits the script if there are errors.
     topic_directory, topic_map, errors_list = check_arguments(sys.argv)
+    if len(errors_list) > 0:
+        for error in errors_list:
+            print(error)
+        sys.exit(1)
