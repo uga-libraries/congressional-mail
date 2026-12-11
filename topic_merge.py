@@ -14,6 +14,7 @@ Returns: None
 """
 import os
 import pandas as pd
+import shutil
 import sys
 
 
@@ -61,9 +62,15 @@ if __name__ == '__main__':
             print(error)
         sys.exit(1)
 
-    # For each merge topic, makes a new folder, moves existing topic folders into the new folder,
-    # and merges the metadata.csv for each existing topic.
+    # Updates one merge (new) topic at a time.
     merge_topics = topic_map_df['merge_topic'].unique().tolist()
     for topic in merge_topics:
+
+        # Makes a new folder for the merge topic.
         topic_path = os.path.join(topic_directory, topic)
         os.mkdir(topic_path)
+
+        # Moves existing topic folders into the new folder.
+        move_topics = topic_map_df.loc[topic_map_df['merge_topic'] == topic, 'current_topic'].tolist()
+        for move_topic in move_topics:
+            shutil.move(os.path.join(topic_directory, move_topic), os.path.join(topic_path, move_topic))
