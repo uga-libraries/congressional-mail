@@ -66,14 +66,18 @@ if __name__ == '__main__':
     merge_topics = topic_map_df['merge_topic'].unique().tolist()
     for topic in merge_topics:
 
-        # Makes a new folder for the merge topic.
-        topic_path = os.path.join(topic_directory, topic)
-        os.mkdir(topic_path)
+        # Makes a temporary folder to add the topic folders to.
+        # It cannot be named with the merge topic, since the merge topic may match one of the topic folder names.
+        temp_path = os.path.join(topic_directory, 'tempformergingtopics')
+        os.mkdir(temp_path)
 
-        # Moves existing topic folders into the new folder.
+        # Moves existing topic folders into the new topic folder.
         move_topics = topic_map_df.loc[topic_map_df['merge_topic'] == topic, 'current_topic'].tolist()
         for move_topic in move_topics:
             try:
-                shutil.move(os.path.join(topic_directory, move_topic), os.path.join(topic_path, move_topic))
+                shutil.move(os.path.join(topic_directory, move_topic), os.path.join(temp_path, move_topic))
             except FileNotFoundError:
-                print(f"Unable to move {move_topic} to {topic_path}. Check path length.")
+                print(f"Unable to move {move_topic} to {temp_path}. Check path length.")
+
+        # Renames the temporary merge folder to the correct merge topic.
+        os.rename(temp_path, os.path.join(topic_directory, topic))
