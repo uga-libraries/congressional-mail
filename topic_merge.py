@@ -55,8 +55,15 @@ def check_arguments(arg_list):
 if __name__ == '__main__':
 
     # Verifies script arguments and assigns to variables. Quits the script if there are errors.
-    topic_directory, topic_map, errors_list = check_arguments(sys.argv)
+    topic_directory, topic_map_df, errors_list = check_arguments(sys.argv)
     if len(errors_list) > 0:
         for error in errors_list:
             print(error)
         sys.exit(1)
+
+    # For each merge topic, makes a new folder, moves existing topic folders into the new folder,
+    # and merges the metadata.csv for each existing topic.
+    merge_topics = topic_map_df['merge_topic'].unique().tolist()
+    for topic in merge_topics:
+        topic_path = os.path.join(topic_directory, topic)
+        os.mkdir(topic_path)
