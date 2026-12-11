@@ -34,9 +34,9 @@ def check_arguments(arg_list):
             if os.path.basename(arg_list[1]) == 'correspondence_by_topic':
                 topic_dir = arg_list[1]
             else:
-                errors.append("First argument is not the path to correspondence_by_topic folder.")
+                errors.append(f"Provided topic_directory '{arg_list[1]}' is not to the correspondence_by_topic folder.")
         else:
-            errors.append("First argument path is not valid.")
+            errors.append(f"Provided topic_directory '{arg_list[1]}' is not a valid path.")
 
         # The second argument should be a valid path to a csv with columns current_topic and merge_topic.
         # If it is valid, returns the contents of the csv as a df.
@@ -44,11 +44,13 @@ def check_arguments(arg_list):
             topic_csv = arg_list[2]
             topic_df = pd.read_csv(topic_csv, dtype=str)
             if not topic_df.columns.tolist() == ['current_topic', 'merge_topic']:
-                errors.append("Topic Map CSV does not have the expected columns, current_topic and merge_topic.")
+                topic_df = None
+                errors.append(f"Provided topic_map '{arg_list[2]}' does not have the expected columns, "
+                              f"current_topic and merge_topic.")
         else:
-            errors.append("Second argument path is not valid.")
+            errors.append(f"Provided topic_map path '{arg_list[2]}' is not a valid path.")
     else:
-        errors.append("Incorrect number of arguments. Expected topic_directory and topic_map")
+        errors.append("Incorrect number of arguments. Expected topic_directory and topic_map.")
 
     return topic_dir, topic_df, errors
 
