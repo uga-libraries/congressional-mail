@@ -73,4 +73,7 @@ if __name__ == '__main__':
         # Moves existing topic folders into the new folder.
         move_topics = topic_map_df.loc[topic_map_df['merge_topic'] == topic, 'current_topic'].tolist()
         for move_topic in move_topics:
-            shutil.move(os.path.join(topic_directory, move_topic), os.path.join(topic_path, move_topic))
+            try:
+                shutil.move(os.path.join(topic_directory, move_topic), os.path.join(topic_path, move_topic))
+            except FileNotFoundError:
+                print(f"Unable to move {move_topic} to {topic_path}. Check path length.")
