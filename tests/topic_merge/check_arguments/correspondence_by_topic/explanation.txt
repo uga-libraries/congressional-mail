@@ -1,0 +1,1 @@
+Script requires the folder be named correspondence_by_topic
