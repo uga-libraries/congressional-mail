@@ -53,6 +53,32 @@ def check_arguments(arg_list):
     return topic_dir, topic_df, errors
 
 
+def move_folders(topic_dir, df, topic):
+    """Move all topic folders into a single merge (new) topic folder"""
+
+    # Makes a temporary folder to add the topic folders to.
+    # It cannot be named with the merge topic yet, since the merge topic may match one of the topic folder names.
+    temp_path = os.path.join(topic_dir, 'tempformerge')
+    os.mkdir(temp_path)
+
+    # Moves the existing topic folders into the "tempformerge" folder
+    # and makes a list of the paths for their metadata files for the next step.
+    move_topics = df.loc[df['merge_topic'] == topic, 'current_topic'].tolist()
+    md_csv_list = []
+    for move_topic in move_topics:
+        try:
+            shutil.move(os.path.join(topic_dir, move_topic), os.path.join(temp_path, move_topic))
+            md_path = os.path.join(temp_path, move_topic, f'{move_topic}_metadata.csv')
+            if os.path.exists(md_path):
+                md_csv_list.append(md_path)
+            else:
+                print("Unable to find metadata csv for topic", move_topic)
+        except FileNotFoundError:
+            print(f"Unable to move {move_topic} to {temp_path}. Check path length.")
+
+    return md_csv_list
+
+
 if __name__ == '__main__':
 
     # Verifies script arguments and assigns to variables. Quits the script if there are errors.
@@ -62,30 +88,13 @@ if __name__ == '__main__':
             print(error)
         sys.exit(1)
 
-    # Updates one merge (new) topic at a time.
+    # Move topic folders into the merge (new) topic folders and combine the metadata.csvs
     merge_topics = topic_map_df['merge_topic'].unique().tolist()
-    for topic in merge_topics:
-
-        # Makes a temporary folder to add the topic folders to.
-        # It cannot be named with the merge topic, since the merge topic may match one of the topic folder names.
-        temp_path = os.path.join(topic_directory, 'tempformergingtopics')
-        os.mkdir(temp_path)
-
-        # Moves existing topic folders into the new topic folder and makes a list of their metadata files.
-        move_topics = topic_map_df.loc[topic_map_df['merge_topic'] == topic, 'current_topic'].tolist()
-        md_csvs = []
-        for move_topic in move_topics:
-            try:
-                shutil.move(os.path.join(topic_directory, move_topic), os.path.join(temp_path, move_topic))
-                md_path = os.path.join(temp_path, move_topic, f'{move_topic}_metadata.csv')
-                if os.path.exists(md_path):
-                    md_csvs.append(md_path)
-                else:
-                    print("Unable to find metadata csv for topic", move_topic)
-            except FileNotFoundError:
-                print(f"Unable to move {move_topic} to {temp_path}. Check path length.")
+    for merge_topic in merge_topics:
+        md_csvs = move_folders(topic_directory, topic_map_df, merge_topic)
 
         # Combines the metadata csvs into a single csv and keeps a running total of the number of rows for QC.
+        temp_path = os.path.join(topic_directory, 'tempformerge')
         dataframes = []
         df_rows = 0
         for md_csv in md_csvs:
@@ -93,15 +102,15 @@ if __name__ == '__main__':
             dataframes.append(df)
             df_rows += len(df.index)
         combined_df = pd.concat(dataframes, ignore_index=True)
-        combined_df.to_csv(os.path.join(temp_path, f'{topic}_metadata.csv'), index=False)
+        combined_df.to_csv(os.path.join(temp_path, f'{merge_topic}_metadata.csv'), index=False)
 
         # Deletes the original metadata csvs if the combined csv has the expected number of rows.
         if len(combined_df.index) == df_rows:
             for md_csv in md_csvs:
                 os.remove(md_csv)
         else:
-            print("Did not delete original metadata csvs for", topic)
+            print("Did not delete original metadata csvs for", merge_topic)
             print(f"Expected {df_rows} rows and combined metadata csv has {len(combined_df.index)} rows.")
 
         # Renames the temporary merge folder to the correct merge topic.
-        os.rename(temp_path, os.path.join(topic_directory, topic))
+        os.rename(temp_path, os.path.join(topic_directory, merge_topic))
