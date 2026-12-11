@@ -71,13 +71,37 @@ if __name__ == '__main__':
         temp_path = os.path.join(topic_directory, 'tempformergingtopics')
         os.mkdir(temp_path)
 
-        # Moves existing topic folders into the new topic folder.
+        # Moves existing topic folders into the new topic folder and makes a list of their metadata files.
         move_topics = topic_map_df.loc[topic_map_df['merge_topic'] == topic, 'current_topic'].tolist()
+        md_csvs = []
         for move_topic in move_topics:
             try:
                 shutil.move(os.path.join(topic_directory, move_topic), os.path.join(temp_path, move_topic))
+                md_path = os.path.join(temp_path, move_topic, f'{move_topic}_metadata.csv')
+                if os.path.exists(md_path):
+                    md_csvs.append(md_path)
+                else:
+                    print("Unable to find metadata csv for topic", move_topic)
             except FileNotFoundError:
                 print(f"Unable to move {move_topic} to {temp_path}. Check path length.")
+
+        # Combines the metadata csvs into a single csv and keeps a running total of the number of rows for QC.
+        dataframes = []
+        df_rows = 0
+        for md_csv in md_csvs:
+            df = pd.read_csv(md_csv, dtype=str)
+            dataframes.append(df)
+            df_rows += len(df.index)
+        combined_df = pd.concat(dataframes, ignore_index=True)
+        combined_df.to_csv(os.path.join(temp_path, f'{topic}_metadata.csv'), index=False)
+
+        # Deletes the original metadata csvs if the combined csv has the expected number of rows.
+        if len(combined_df.index) == df_rows:
+            for md_csv in md_csvs:
+                os.remove(md_csv)
+        else:
+            print("Did not delete original metadata csvs for", topic)
+            print(f"Expected {df_rows} rows and combined metadata csv has {len(combined_df.index)} rows.")
 
         # Renames the temporary merge folder to the correct merge topic.
         os.rename(temp_path, os.path.join(topic_directory, topic))
