@@ -17,4 +17,42 @@ import pandas as pd
 import sys
 
 
+def check_arguments(arg_list):
+    """Verify the two required arguments are present and valid"""
+
+    # Initial variable values.
+    topic_dir = None
+    topic_df = None
+    errors = []
+
+    # Only check the argument values if the correct number are provided (script path + 2 required).
+    if len(arg_list) == 3:
+
+        # The first argument should be a valid path to "correspondence_by_topic".
+        if os.path.exists(arg_list[1]):
+            if os.path.basename(arg_list[1]) == 'correspondence_by_topic':
+                topic_dir = arg_list[1]
+            else:
+                errors.append("First argument is not the path to correspondence_by_topic folder.")
+        else:
+            errors.append("First argument path is not valid.")
+
+        # The second argument should be a valid path to a csv with columns current_topic and merge_topic.
+        # If it is valid, returns the contents of the csv as a df.
+        if os.path.exists(arg_list[2]):
+            topic_csv = arg_list[2]
+            topic_df = pd.read_csv(topic_csv, dtype=str)
+            if not topic_df.columns.tolist() == ['current_topic', 'merge_topic']:
+                errors.append("Topic Map CSV does not have the expected columns, current_topic and merge_topic.")
+        else:
+            errors.append("Second argument path is not valid.")
+    else:
+        errors.append("Incorrect number of arguments. Expected topic_directory and topic_map")
+
+    return topic_dir, topic_df, errors
+
+
 if __name__ == '__main__':
+
+    # Verifies script arguments and assigns to variables. Quits the script if there are errors.
+    topic_directory, topic_map, errors_list = check_arguments(sys.argv)
